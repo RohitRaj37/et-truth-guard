@@ -1,0 +1,66 @@
+body {
+  width: 320px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: 0;
+  margin: 0;
+  background-color: #f8f9fa;
+}
+
+.container { padding: 15px; }
+
+.header {
+  background: #1a237e;
+  color: white;
+  padding: 15px;
+  font-weight: bold;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+#analyzeBtn {
+  width: 100%;
+  background: #283593;
+  color: white;
+  border: none;
+  padding: 12px;
+  cursor: pointer;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+
+#analyzeBtn:hover { background: #1a237e; }
+
+/* The Risk Meter */
+.meter-container {
+  margin: 20px 0;
+  background: #e0e0e0;
+  border-radius: 10px;
+  height: 12px;
+  overflow: hidden;
+}
+
+#riskBar {
+  height: 100%;
+  width: 0%;
+  transition: width 0.8s ease-in-out, background-color 0.5s;
+}
+
+.score-text {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.explanation-box {
+  background: white;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 0.9rem;
+  color: #444;
+  border-left: 4px solid #1a237e;
+  line-height: 1.4;
+  max-height: 200px;
+  overflow-y: auto;
+}

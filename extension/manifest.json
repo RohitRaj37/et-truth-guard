@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "ET Financial Truth Detector",
+  "version": "1.0",
+  "description": "Real-time GenAI-powered misinformation detection.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
