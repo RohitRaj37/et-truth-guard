@@ -1,9 +1,11 @@
 import json
+import os
+import sys
 import numpy as np
 import faiss
 import datetime
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from google import genai
 from sentence_transformers import SentenceTransformer
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,19 +21,30 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-GEMINI_API_KEY = "GEMINI_API_KEY"
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+if not GEMINI_API_KEY:
+    print("FATAL: GEMINI_API_KEY environment variable is not set.")
+    print("Create a .env file with: GEMINI_API_KEY=your_key_here")
+    sys.exit(1)
+
 client = genai.Client(api_key=GEMINI_API_KEY)
+
+# Resolve paths relative to this script so it works from any working directory
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+VAULT_PATH = os.path.join(BASE_DIR, "truth_vault.json")
 
 # 'all-MiniLM-L6-v2' is the standard for high-speed semantic search
 embedder = SentenceTransformer('all-MiniLM-L6-v2')
 
 class ArticleData(BaseModel):
-    text: str
+    text: str = Field(min_length=10, description="News article text to audit")
 
 # RAG Engine: The Truth Vault with Relevance Threshold ---
 def get_vault_context(query_text):
     try:
-        with open("truth_vault.json", "r") as f:
+        if not os.path.exists(VAULT_PATH):
+            return "Truth Vault not found. Run 'uv run refresher.py' first."
+        with open(VAULT_PATH, "r", encoding="utf-8") as f:
             vault_data = json.load(f)
         
         facts = [item['fact'] for item in vault_data]
@@ -44,9 +57,8 @@ def get_vault_context(query_text):
         # Search for closest match and capture the DISTANCE
         query_vec = embedder.encode([query_text[:500]])
         distances, indices = index.search(np.array(query_vec), 1)
-        # 1.2 is a solid threshold for this specific model.
         if distances[0][0] > 1.2:
-            return "No specific financial ground-truth available for this general topic."
+            return "N/A"
         
         return facts[indices[0][0]]
     except Exception as e:
@@ -62,25 +74,32 @@ async def analyze_article(data: ArticleData):
     # RAG Step: Retrieve context (now with relevance check)
     ground_truth = get_vault_context(data.text)
     
+    ground_truth_note = (
+        "Use this as the source of truth for numerical checks." if ground_truth != "N/A"
+        else "No matching ground truth found. Base fact_risk on internal knowledge only."
+    )
+
     prompt = f"""
     Act as a Senior Financial and News Auditor. 
-    
+
     SYSTEM CONTEXT:
     - TODAY'S DATE: {current_date}
-    - RETRIEVED GROUND TRUTH: {ground_truth}
-    
+    - RETRIEVED GROUND TRUTH: {ground_truth if ground_truth != "N/A" else "Not available"}
+    - {ground_truth_note}
+
     NEWS CONTENT TO AUDIT: 
     {data.text[:2500]}
 
     AUDIT INSTRUCTIONS:
     1. TEMPORAL AUDIT: If the news mentions dates around {current_date} or events like 'IPL 2026', 
        mark them as VALID. Do NOT flag current/future dates near today as hallucinations.
-    2. NUMERICAL AUDIT: Only if the news mentions a number found in the 'RETRIEVED GROUND TRUTH', 
-       check for contradictions. If they differ, set fact_risk = 100. Otherwise, set it to 0.
+    2. NUMERICAL AUDIT: If RETRIEVED GROUND TRUTH is available, compare numbers from the news 
+       against it. If they contradict, set fact_risk = 100. Otherwise set it to 0.
+       If no ground truth is available, set fact_risk = 0.
     3. BIAS AUDIT: Rate (0-100) for "Pump and Dump" signals, extreme fear-mongering, or urgency.
     4. AI SIGNATURE: Rate (0-100) for structural hallucinations (non-existent entities or impossible events).
 
-    Return ONLY this JSON format:
+    Return ONLY this exact JSON format (no markdown, no backticks):
     {{
         "fact_risk": int,
         "bias_score": int,
