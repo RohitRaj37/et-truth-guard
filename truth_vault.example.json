@@ -1,0 +1,32 @@
+[
+  {
+    "fact": "As of 2026-03-29 18:46, the Nifty 50 index is trading at Rs.22819.6.",
+    "ticker": "^NSEI",
+    "name": "Nifty 50",
+    "updated_at": "2026-03-29 18:46"
+  },
+  {
+    "fact": "As of 2026-03-29 18:46, the HDFC Bank stock is trading at Rs.756.2.",
+    "ticker": "HDFCBANK.NS",
+    "name": "HDFC Bank",
+    "updated_at": "2026-03-29 18:46"
+  },
+  {
+    "fact": "As of 2026-03-29 18:46, the Reliance Industries stock is trading at Rs.1348.1.",
+    "ticker": "RELIANCE.NS",
+    "name": "Reliance Industries",
+    "updated_at": "2026-03-29 18:46"
+  },
+  {
+    "fact": "As of 2026-03-29 18:46, the Gold ETF (GLD) is trading at $414.7.",
+    "ticker": "GLD",
+    "name": "Gold",
+    "updated_at": "2026-03-29 18:46"
+  },
+  {
+    "fact": "As of 2026-03-29 18:46, 1 USD equals Rs.94.31 INR.",
+    "ticker": "INR=X",
+    "name": "USD to INR",
+    "updated_at": "2026-03-29 18:46"
+  }
+]
